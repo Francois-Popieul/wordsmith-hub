@@ -11,6 +11,7 @@ using WordsmithHub.Domain.OrderLineAggregate;
 using WordsmithHub.Domain.ProjectAggregate;
 using WordsmithHub.Domain.RateAggregate;
 using WordsmithHub.Domain.WorkOrderAggregate;
+using WordsmithHub.Infrastructure.Authentication.RefreshToken;
 
 namespace WordsmithHub.Infrastructure.MainDatabase;
 
@@ -29,6 +30,7 @@ public class MainDbContext(DbContextOptions<MainDbContext> options) : DbContext(
     public virtual DbSet<OrderLine> OrderLines { get; set; }
     public virtual DbSet<Project> Projects { get; set; }
     public virtual DbSet<Rate> Rates { get; set; }
+    public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
     public virtual DbSet<WorkOrder> WorkOrders { get; set; }
 
     // Static Data

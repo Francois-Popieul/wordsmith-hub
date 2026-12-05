@@ -162,8 +162,16 @@ POSTGRES_HOST=db
 JWT_KEY=your_jwt_secret_key_here_min_32_chars
 JWT_ISSUER=MyAppBackend
 JWT_AUDIENCE=MyAppClient
-JWT_ACCESSTOKENSECONDS=3600
+JWT_ACCESSTOKENSECONDS=600
 ```
+
+### Refreshing access tokens
+
+`POST /auth/login` returns an access token and a refresh token. To obtain a new access token,
+send `POST /auth/refresh` with JSON `{"refreshToken":"<refresh token>"}`. No access token is
+required. The response has the same token fields as login; the refresh token remains valid until
+its seven-day expiry or revocation and is not rotated. Unknown, expired, revoked, and orphaned
+refresh tokens return HTTP 401; missing or invalid request fields return HTTP 400.
 
 ### 📚 Project Goals (CDA Certification)
 

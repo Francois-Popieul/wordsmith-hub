@@ -12,6 +12,7 @@ using WordsmithHub.API.Features.Common.AppUserIdPreprocessing;
 using WordsmithHub.API.Services.ResourceAccessService;
 using WordsmithHub.API.Services.TokenService;
 using WordsmithHub.Domain;
+using WordsmithHub.Infrastructure.Authentication.RefreshToken;
 using WordsmithHub.Infrastructure.IdentityDatabase;
 using WordsmithHub.Infrastructure.MainDatabase;
 using WordsmithHub.Infrastructure.MainDatabase.Repositories;
@@ -119,6 +120,7 @@ builder.Services.AddCors(options =>
 
 // API services
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddScoped<IResourceAuthorizationService, ResourceAuthorizationService>();
 
 // FastEndpoints

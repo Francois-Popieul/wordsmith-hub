@@ -49,7 +49,7 @@ public class LoginUserEndpoint(IConfiguration configuration) : Endpoint<LoginUse
         var response = new AccessTokenResponse
         {
             AccessToken = result.Token!,
-            RefreshToken = "refresh",
+            RefreshToken = result.RefreshToken!,
             ExpiresIn = jwtSection.GetValue<int>("AccessTokenSeconds")
         };
 

@@ -11,6 +11,7 @@ using WordsmithHub.Domain.OrderLineAggregate;
 using WordsmithHub.Domain.ProjectAggregate;
 using WordsmithHub.Domain.RateAggregate;
 using WordsmithHub.Domain.WorkOrderAggregate;
+using WordsmithHub.Infrastructure.Authentication.RefreshToken;
 
 namespace WordsmithHub.Infrastructure.MainDatabase.Repositories;
 
@@ -36,6 +37,7 @@ public static class Bootstrap
             services.AddScoped<IPricingUnitRepository, PricingUnitRepository>();
             services.AddScoped<IProjectRepository, ProjectRepository>();
             services.AddScoped<IRateRepository, RateRepository>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             services.AddScoped<IServiceRepository, ServiceRepository>();
             services.AddScoped<IStatusRepository, StatusRepository>();
             services.AddScoped<IWorkOrderRepository, WorkOrderRepository>();

@@ -283,6 +283,9 @@ const AccessTokenResponse = z.object({
   expiresIn: z.number().int(),
   refreshToken: z.string(),
 });
+const RefreshAccessTokenRequest = z.object({
+  refreshToken: z.string().min(0).max(500),
+});
 const RegisterUserRequest = z.object({
   firstName: z.string().min(0).max(50).nullish(),
   lastName: z.string().min(0).max(100).nullish(),
@@ -334,6 +337,7 @@ export const schemas = {
   AddBankAccountRequest,
   LoginUserRequest,
   AccessTokenResponse,
+  RefreshAccessTokenRequest,
   RegisterUserRequest,
 };
 
@@ -400,6 +404,14 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
       } = {},
       config?: AxiosRequestConfig
     ) => request("post", "/auth/login", params, AccessTokenResponse, config),
+    RefreshAccessTokenEndpoint: (
+      params: {
+        body?: unknown;
+        pathParams?: Record<string, string | number>;
+        query?: Record<string, unknown>;
+      } = {},
+      config?: AxiosRequestConfig
+    ) => request("post", "/auth/refresh", params, AccessTokenResponse, config),
     RegisterUserEndpoint: (
       params: {
         body?: unknown;
@@ -909,6 +921,7 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
 export function getTagByAlias(alias: string): string | undefined {
   const endpointMap: Record<string, string | undefined> = {
     LoginUserEndpoint: "authentication",
+    RefreshAccessTokenEndpoint: "authentication",
     RegisterUserEndpoint: "authentication",
     AddBankAccountEndpoint: "bankaccount",
     UpdateBankAccountEndpoint: "bankaccount",
