@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "echo \"No tests yet\"",
+    "test": "node --import tsx --test",
     "generateAPI": "tsx ./src/infrastructure/openApi/generate.ts \"https://localhost:7095/swagger/v1/swagger.json\""
   },
   "dependencies": {

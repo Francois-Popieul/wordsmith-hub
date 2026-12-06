@@ -19,7 +19,7 @@ interface UpdateDirectCustomerModalProps {
 }
 
 function UpdateDirectCustomerModal({ isVisible, customer, onClose, onSuccess }: UpdateDirectCustomerModalProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const { addToast } = useToast();
     const { countries, currencies } = useStaticTables();
@@ -38,7 +38,7 @@ function UpdateDirectCustomerModal({ isVisible, customer, onClose, onSuccess }: 
     }
 
     async function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
-        if (!token) return;
+        if (!isAuthenticated) return;
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const directCustomerData: zod.infer<typeof schemas.UpdateDirectCustomerRequest> = {

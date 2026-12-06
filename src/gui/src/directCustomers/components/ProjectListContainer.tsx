@@ -17,7 +17,7 @@ interface ProjectListContainerProps {
 }
 
 function ProjectListContainer({ directCustomerId }: ProjectListContainerProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [projects, setProjects] = useState<zod.infer<typeof schemas.ProjectDto>[]>([]);
     const [projectToDeleteId, setProjectToDeleteId] = useState<string | null>(null);
@@ -28,7 +28,7 @@ function ProjectListContainer({ directCustomerId }: ProjectListContainerProps) {
     const [isUpdateModalVisible, setIsUpdateModalVisible] = useState(false);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchProjects = async () => {
             try {
                 const response = await apiClient.GetAllProjectsByDirectCustomerEndpoint({ pathParams: { directCustomerId } });
@@ -44,7 +44,7 @@ function ProjectListContainer({ directCustomerId }: ProjectListContainerProps) {
             }
         }
         fetchProjects();
-    }, [apiClient, directCustomerId, token, addToast, refreshKey]);
+    }, [apiClient, directCustomerId, isAuthenticated, addToast, refreshKey]);
 
     function handleAddProject() {
         setIsAddProjectModalVisible(true);

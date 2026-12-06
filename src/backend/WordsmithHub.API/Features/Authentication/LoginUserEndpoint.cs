@@ -1,7 +1,6 @@
 ﻿using FastEndpoints;
 using FluentValidation;
 using JetBrains.Annotations;
-using Microsoft.AspNetCore.Authentication.BearerToken;
 
 namespace WordsmithHub.API.Features.Authentication;
 
@@ -22,12 +21,14 @@ public class LoginUserRequestValidator : Validator<LoginUserRequest>
     }
 }
 
-public class LoginUserEndpoint(IConfiguration configuration) : Endpoint<LoginUserRequest, AccessTokenResponse>
+public class LoginUserEndpoint(IConfiguration configuration) : Endpoint<LoginUserRequest>
 {
     public override void Configure()
     {
         Post("/auth/login");
         Description(x => x.WithTags("authentication")
+            .ClearDefaultProduces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status401Unauthorized));
         AllowAnonymous();
     }
@@ -45,14 +46,33 @@ public class LoginUserEndpoint(IConfiguration configuration) : Endpoint<LoginUse
         }
 
         var jwtSection = configuration.GetSection("Jwt");
+        var accessTokenSeconds = jwtSection.GetValue<int>("AccessTokenSeconds");
+        HttpContext.Response.Headers.CacheControl = "no-store";
 
-        var response = new AccessTokenResponse
-        {
-            AccessToken = result.Token!,
-            RefreshToken = result.RefreshToken!,
-            ExpiresIn = jwtSection.GetValue<int>("AccessTokenSeconds")
-        };
+        // Set access token cookie (httpOnly, Secure, SameSite)
+        HttpContext.Response.Cookies.Append(
+            "wshAccessToken",
+            result.Token!,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = !HttpContext.Request.IsHttps ? false : true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddSeconds(accessTokenSeconds)
+            });
 
-        await Send.OkAsync(response, cancellationToken);
+        // Set refresh token cookie (httpOnly, Secure, SameSite)
+        HttpContext.Response.Cookies.Append(
+            "wshRefreshToken",
+            result.RefreshToken!,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = !HttpContext.Request.IsHttps ? false : true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(7)
+            });
+
+        await Send.NoContentAsync(cancellationToken);
     }
 }

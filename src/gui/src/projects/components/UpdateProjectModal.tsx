@@ -18,7 +18,7 @@ interface UpdateProjectModalProps {
 }
 
 function UpdateProjectModal({ isVisible, project, onClose, onSuccess }: UpdateProjectModalProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [selectedDirectCustomerIds, setSelectedDirectCustomerIds] = useState<string[] | null>(project?.directCustomers?.map(c => c.id) ?? []);
     const [selectedDomain, setSelectedDomain] = useState<string | null>(project?.domain ?? "");
@@ -27,7 +27,7 @@ function UpdateProjectModal({ isVisible, project, onClose, onSuccess }: UpdatePr
     const domainTypes = useStaticTables().domainTypes;
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchDirectCustomers = async () => {
             try {
                 const response = await apiClient.GetAllDirectCustomersEndpoint();
@@ -43,7 +43,7 @@ function UpdateProjectModal({ isVisible, project, onClose, onSuccess }: UpdatePr
             }
         };
         fetchDirectCustomers();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
 
     function resetForm() {
@@ -58,7 +58,7 @@ function UpdateProjectModal({ isVisible, project, onClose, onSuccess }: UpdatePr
     }
 
     async function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
-        if (!token) return;
+        if (!isAuthenticated) return;
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const projectData = {

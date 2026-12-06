@@ -13,7 +13,7 @@ import { useApiClient } from "../../hooks/useApiClient";
 import { useStaticTables } from "../../hooks/useStaticTables/useStaticTables";
 
 function DirectCustomerView() {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const location = useLocation();
     const directCustomerId: string | undefined = location.pathname.split("/").pop();
     const { addToast } = useToast();
@@ -21,7 +21,7 @@ function DirectCustomerView() {
     const currencies = useStaticTables().currencies;
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         if (!directCustomerId) {
             addToast("error", "ID du client introuvable dans l’URL.", "top_right", 3000);
             return;
@@ -43,7 +43,7 @@ function DirectCustomerView() {
             }
         };
         fetchDirectCustomer();
-    }, [apiClient, addToast, token, directCustomerId]);
+    }, [apiClient, addToast, isAuthenticated, directCustomerId]);
 
 
     return <AppLayout>

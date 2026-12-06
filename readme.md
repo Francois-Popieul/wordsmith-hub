@@ -167,11 +167,17 @@ JWT_ACCESSTOKENSECONDS=600
 
 ### Refreshing access tokens
 
-`POST /auth/login` returns an access token and a refresh token. To obtain a new access token,
-send `POST /auth/refresh` with JSON `{"refreshToken":"<refresh token>"}`. No access token is
-required. The response has the same token fields as login; the refresh token remains valid until
-its seven-day expiry or revocation and is not rotated. Unknown, expired, revoked, and orphaned
-refresh tokens return HTTP 401; missing or invalid request fields return HTTP 400.
+The browser receives HttpOnly access and refresh cookies at login. Protected requests send them
+with credentials; the frontend restores a session and refreshes access with `POST /auth/refresh`.
+The refresh endpoint reads the cookie, sets a new access cookie, and returns 401 when the refresh
+token is missing, invalid, expired or revoked. Expired tokens presented to the server are marked
+revoked; a background cleanup also marks expired records revoked on startup and every minute,
+including when the browser has already discarded the cookie. Logout revokes the presented token.
+
+Login and refresh return HTTP 204 with no response body. Refresh accepts the token only from
+the HttpOnly cookie. This replaces the previous JSON token response and body-based refresh
+contract; clients relying on that contract must migrate. Refresh tokens expire after seven days
+and are not rotated.
 
 ### 📚 Project Goals (CDA Certification)
 

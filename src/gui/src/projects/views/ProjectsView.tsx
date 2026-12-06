@@ -16,7 +16,7 @@ import { useDirectCustomerCount } from "../../hooks/useStats";
 import { useStaticTables } from "../../hooks/useStaticTables/useStaticTables";
 
 function ProjectsView() {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [refreshKey, setRefreshKey] = useState(0);
     const { addToast } = useToast();
     const directCustomerCount = useDirectCustomerCount();
@@ -29,7 +29,7 @@ function ProjectsView() {
     const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchProjects = async () => {
             try {
                 const response = await apiClient.GetAllProjectsEndpoint();
@@ -45,7 +45,7 @@ function ProjectsView() {
             }
         };
         fetchProjects();
-    }, [apiClient, addToast, token, refreshKey]);
+    }, [apiClient, addToast, isAuthenticated, refreshKey]);
 
 
     function handleUpdate(id: string) {
@@ -66,7 +66,7 @@ function ProjectsView() {
     }
 
     async function handleConfirmDelete() {
-        if (!token || !projectToDeleteId) return;
+        if (!isAuthenticated || !projectToDeleteId) return;
         try {
             await apiClient.DeleteProjectEndpoint({
                 pathParams: { projectId: projectToDeleteId },
@@ -92,7 +92,7 @@ function ProjectsView() {
     }
 
     async function handleStatusChange(projectId: string, statusId: string) {
-        if (!token) return;
+        if (!isAuthenticated) return;
         try {
             await apiClient.UpdateProjectStatusEndpoint({
                 pathParams: { projectId },

@@ -4,5 +4,5 @@ public interface IRefreshTokenService
 {
     string GenerateRefreshToken();
     string HashRefreshToken(string token);
-    Task RevokeRefreshToken(string token);
+    Task RevokeRefreshToken(string token, CancellationToken cancellationToken = default);
 }

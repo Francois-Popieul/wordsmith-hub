@@ -4,12 +4,12 @@ import { useToast } from "./useToast/useToast";
 import axios from "axios";
 
 export function useDirectCustomerCount(): number {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [count, setCount] = useState<number>(0);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchDirectCustomerCount = async () => {
             try {
                 const response = await apiClient.GetAllDirectCustomersEndpoint();
@@ -25,18 +25,18 @@ export function useDirectCustomerCount(): number {
             }
         };
         fetchDirectCustomerCount();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return count;
 }
 
 export function useProjectCount(): number {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [count, setCount] = useState<number>(0);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchProjectCount = async () => {
             try {
                 const response = await apiClient.GetAllProjectsEndpoint();
@@ -52,7 +52,7 @@ export function useProjectCount(): number {
             }
         };
         fetchProjectCount();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return count;
 }

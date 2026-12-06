@@ -15,7 +15,7 @@ interface AddBankAccountModalProps {
 }
 
 function AddBankAccountModal({ isVisible, onClose, onSuccess }: AddBankAccountModalProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const { addToast } = useToast();
 
@@ -29,7 +29,7 @@ function AddBankAccountModal({ isVisible, onClose, onSuccess }: AddBankAccountMo
     }
 
     async function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
-        if (!token) return;
+        if (!isAuthenticated) return;
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const bankAccountData: zod.infer<typeof schemas.AddBankAccountRequest> = {

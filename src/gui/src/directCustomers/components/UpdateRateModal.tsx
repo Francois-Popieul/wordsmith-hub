@@ -22,7 +22,7 @@ interface UpdateRateModalProps {
 }
 
 function UpdateRateModal({ rate, directCustomerId, directCustomerCurrencySign, freelanceProfile, isVisible, onClose, onSuccess }: UpdateRateModalProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const { addToast } = useToast();
     const [selectedServiceId, setSelectedServiceId] = useState<string>(rate.serviceId.toString());
@@ -47,7 +47,7 @@ function UpdateRateModal({ rate, directCustomerId, directCustomerCurrencySign, f
     }
 
     async function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
-        if (!token) return;
+        if (!isAuthenticated) return;
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const rateData: zod.infer<typeof schemas.UpdateRateRequest> = {

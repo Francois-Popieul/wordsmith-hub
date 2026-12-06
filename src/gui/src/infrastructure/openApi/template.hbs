@@ -1,5 +1,6 @@
 import { z } from "zod";
 import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios";
+import { configureSession } from "./authSession";
 
 {{#each schemas}}
 const {{@key}} = {{{this}}};
@@ -24,7 +25,13 @@ export type ApiClientOptions = {
 };
 
 export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
-  const instance: AxiosInstance = axios.create({ baseURL: baseUrl, ...options?.axiosConfig });
+  const instance: AxiosInstance = axios.create({
+    baseURL: baseUrl,
+    withCredentials: true,
+    ...options?.axiosConfig,
+  });
+
+  configureSession(instance, baseUrl);
 
   async function request<T>(
     method: string,

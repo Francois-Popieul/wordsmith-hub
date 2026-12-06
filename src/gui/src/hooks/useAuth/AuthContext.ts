@@ -1,9 +1,10 @@
 import { createContext } from "react";
 
 export interface AuthContextValue {
-    token: string | null;
-    login: (token: string) => void;
-    logout: () => void;
+    status: "checking" | "authenticated" | "unauthenticated" | "error";
+    login: () => void;
+    logout: () => Promise<void>;
+    retrySession: () => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);

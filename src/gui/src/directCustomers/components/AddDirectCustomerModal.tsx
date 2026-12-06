@@ -18,7 +18,7 @@ interface AddDirectCustomerModalProps {
 }
 
 function AddDirectCustomerModal({ isVisible, onClose, onSuccess }: AddDirectCustomerModalProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const { addToast } = useToast();
     const { countries, currencies } = useStaticTables();
@@ -37,7 +37,7 @@ function AddDirectCustomerModal({ isVisible, onClose, onSuccess }: AddDirectCust
     }
 
     const fetchDirectCustomerNames = async (query: string) => {
-        if (!token) return [];
+        if (!isAuthenticated) return [];
         try {
             const response = await apiClient.GetAllDirectCustomersForAutocompleteEndpoint(
                 {
@@ -57,7 +57,7 @@ function AddDirectCustomerModal({ isVisible, onClose, onSuccess }: AddDirectCust
     }
 
     async function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
-        if (!token) return;
+        if (!isAuthenticated) return;
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const directCustomerData: zod.infer<typeof schemas.AddDirectCustomerRequest> = {

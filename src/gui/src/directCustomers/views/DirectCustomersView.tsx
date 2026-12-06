@@ -15,7 +15,7 @@ import ConfirmationModal from "../../components/ui/ConfirmationModal";
 import { useApiClient } from "../../hooks/useApiClient";
 
 function DirectCustomers() {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const navigate = useNavigate();
     const [isAddModalVisible, setIsAddModalVisible] = useState(false);
     const [isUpdateModalVisible, setIsUpdateModalVisible] = useState(false);
@@ -28,7 +28,7 @@ function DirectCustomers() {
     const { addToast } = useToast();
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchDirectCustomers = async () => {
             try {
                 const response = await apiClient.GetAllDirectCustomersEndpoint();
@@ -45,7 +45,7 @@ function DirectCustomers() {
             }
         };
         fetchDirectCustomers();
-    }, [apiClient, addToast, token, refreshKey]);
+    }, [apiClient, addToast, isAuthenticated, refreshKey]);
 
 
     function handleUpdate(id: string) {

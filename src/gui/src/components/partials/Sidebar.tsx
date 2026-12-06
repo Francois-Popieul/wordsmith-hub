@@ -4,9 +4,11 @@ import "./Sidebar.css";
 import Brand from "./Brand";
 import { CustomersIcon, DashboardIcon, InvoicesIcon, LogoutIcon, OrdersIcon, ProfileIcon, ProjectsIcon } from "../../assets/icons/icons.ts";
 import { useAuth } from "../../hooks/useAuth/useAuth.ts";
+import { useToast } from "../../hooks/useToast/useToast";
 
 function Sidebar() {
     const logout = useAuth().logout;
+    const { addToast } = useToast();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -16,9 +18,13 @@ function Sidebar() {
 
     const variant = (route: string) => location.pathname === route ? "sidebar_selected" : "sidebar";
 
-    function handleLogout() {
-        logout();
-        navigate("/");
+    async function handleLogout() {
+        try {
+            await logout();
+            navigate("/");
+        } catch {
+            addToast("error", "La déconnexion a échoué. Veuillez réessayer.", "top_right", 3000);
+        }
     }
 
     return (

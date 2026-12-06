@@ -17,7 +17,7 @@ import type { schemas } from "../../infrastructure/openApi/client";
 import * as zod from "zod";
 
 function DashboardView() {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [profileData, setProfileData] = useState<zod.infer<typeof schemas.ProfileDto> | void>();
     const [loading, setLoading] = useState(true);
@@ -29,7 +29,7 @@ function DashboardView() {
     const projectCount = useProjectCount();
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchProfileData = async () => {
             try {
                 const response = await apiClient.GetFreelanceEndpoint();
@@ -49,7 +49,7 @@ function DashboardView() {
             }
         };
         fetchProfileData();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     function handleAddProject() {
         if (directCustomerCount === 0) {

@@ -13,7 +13,7 @@ import { useApiClient } from "../../hooks/useApiClient";
 import UpdateBankAccountModal from "./UpdateBankAccountModal";
 
 function BankAcountListContainer() {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [bankAccounts, setBankAccounts] = useState<zod.infer<typeof schemas.BankAccountDto>[]>([]);
     const { addToast } = useToast();
     const [isAddBankAccountModalVisible, setIsAddBankAccountModalVisible] = useState(false);
@@ -62,7 +62,7 @@ function BankAcountListContainer() {
     }
 
     async function handleDefaultBankChange(id: string) {
-        if (!id || !token) return;
+        if (!id || !isAuthenticated) return;
         try {
             await apiClient.UpdateDefaultBankAccountEndpoint({
                 pathParams: { bankAccountId: id },

@@ -6,12 +6,12 @@ import { useApiClient } from "../useApiClient";
 import { useToast } from "../useToast/useToast";
 
 export function useCurrencies(): zod.infer<typeof schemas.Currency>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [currencies, setCurrencies] = useState<zod.infer<typeof schemas.Currency>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchCurrencies = async () => {
             try {
                 const response = await apiClient.GetAllCurrenciesEndpoint();
@@ -28,18 +28,18 @@ export function useCurrencies(): zod.infer<typeof schemas.Currency>[] {
             }
         };
         fetchCurrencies();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return currencies;
 }
 
 export function useCountries(): zod.infer<typeof schemas.Country>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [countries, setCountries] = useState<zod.infer<typeof schemas.Country>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchCountries = async () => {
             try {
                 const response = await apiClient.GetAllCountriesEndpoint();
@@ -56,18 +56,18 @@ export function useCountries(): zod.infer<typeof schemas.Country>[] {
             }
         };
         fetchCountries();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return countries;
 }
 
 export function useLanguages(): zod.infer<typeof schemas.TranslationLanguage>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [languages, setLanguages] = useState<zod.infer<typeof schemas.TranslationLanguage>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchLanguages = async () => {
             try {
                 const response = await apiClient.GetAllLanguagesEndpoint();
@@ -84,18 +84,18 @@ export function useLanguages(): zod.infer<typeof schemas.TranslationLanguage>[] 
             }
         };
         fetchLanguages();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return languages;
 }
 
 export function useServices(): zod.infer<typeof schemas.Service>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [services, setServices] = useState<zod.infer<typeof schemas.Service>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchServices = async () => {
             try {
                 const response = await apiClient.GetAllServicesEndpoint();
@@ -112,18 +112,18 @@ export function useServices(): zod.infer<typeof schemas.Service>[] {
             }
         };
         fetchServices();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return services;
 }
 
 export function useLegalStatusTypes(): zod.infer<typeof schemas.LegalStatusType>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [legalStatusTypes, setLegalStatusTypes] = useState<zod.infer<typeof schemas.LegalStatusType>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchLegalStatusTypes = async () => {
             try {
                 const response = await apiClient.GetAllLegalStatusTypesEndpoint();
@@ -140,18 +140,18 @@ export function useLegalStatusTypes(): zod.infer<typeof schemas.LegalStatusType>
             }
         };
         fetchLegalStatusTypes();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return legalStatusTypes;
 }
 
 export function usePricingUnits(): zod.infer<typeof schemas.PricingUnit>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [pricingUnits, setPricingUnits] = useState<zod.infer<typeof schemas.PricingUnit>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchPricingUnits = async () => {
             try {
                 const response = await apiClient.GetAllPricingUnitsEndpoint();
@@ -167,18 +167,18 @@ export function usePricingUnits(): zod.infer<typeof schemas.PricingUnit>[] {
             }
         };
         fetchPricingUnits();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return pricingUnits;
 }
 
 export function useDomainTypes(): zod.infer<typeof schemas.DomainType>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [domainTypes, setDomainTypes] = useState<zod.infer<typeof schemas.DomainType>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchDomainTypes = async () => {
             try {
                 const response = await apiClient.GetAllDomainTypesEndpoint();
@@ -194,18 +194,18 @@ export function useDomainTypes(): zod.infer<typeof schemas.DomainType>[] {
             }
         };
         fetchDomainTypes();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return domainTypes;
 }
 
 export function useWorkOrderStatuses(): zod.infer<typeof schemas.Status>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [workOrderStatuses, setWorkOrderStatuses] = useState<zod.infer<typeof schemas.Status>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchWorkOrderStatuses = async () => {
             try {
                 const response = await apiClient.GetAllWorkOrderStatusesEndpoint();
@@ -221,18 +221,18 @@ export function useWorkOrderStatuses(): zod.infer<typeof schemas.Status>[] {
             }
         };
         fetchWorkOrderStatuses();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return workOrderStatuses;
 }
 
 export function useProjectStatuses(): zod.infer<typeof schemas.Status>[] {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [projectStatuses, setProjectStatuses] = useState<zod.infer<typeof schemas.Status>[]>([]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchProjectStatuses = async () => {
             try {
                 const response = await apiClient.GetAllProjectStatusesEndpoint();
@@ -248,7 +248,7 @@ export function useProjectStatuses(): zod.infer<typeof schemas.Status>[] {
             }
         };
         fetchProjectStatuses();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
     return projectStatuses;
 }

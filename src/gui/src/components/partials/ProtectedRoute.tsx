@@ -6,8 +6,12 @@ interface ProtectedRouteProps {
 }
 
 function ProtectedRoute({ children }: ProtectedRouteProps) {
-    const token = useAuth().token;
-    if (!token) {
+    const { status, retrySession } = useAuth();
+    if (status === "checking") return <p>Vérification de la session…</p>;
+    if (status === "error") {
+        return <div><p>Impossible de vérifier la session.</p><button onClick={retrySession}>Réessayer</button></div>;
+    }
+    if (status === "unauthenticated") {
         return <Navigate to="/login" replace />;
     }
     return <>{children}</>;

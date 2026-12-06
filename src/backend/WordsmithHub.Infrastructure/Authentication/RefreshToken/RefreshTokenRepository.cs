@@ -36,4 +36,20 @@ public class RefreshTokenRepository(MainDbContext context) : IRefreshTokenReposi
             await context.SaveChangesAsync(cancellationToken);
         }
     }
+
+    public async Task<int> RevokeExpiredAsync(DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var expired = await context.RefreshTokens
+            .Where(token => token.RevokedAt == null && token.ExpiresAt <= now)
+            .OrderBy(token => token.ExpiresAt)
+            .Take(500)
+            .ToListAsync(cancellationToken);
+
+        foreach (var token in expired)
+            token.RevokedAt = now;
+
+        if (expired.Count > 0)
+            await context.SaveChangesAsync(cancellationToken);
+        return expired.Count;
+    }
 }

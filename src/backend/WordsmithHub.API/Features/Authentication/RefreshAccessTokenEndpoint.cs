@@ -1,48 +1,46 @@
 using FastEndpoints;
-using FluentValidation;
-using JetBrains.Annotations;
-using Microsoft.AspNetCore.Authentication.BearerToken;
 
 namespace WordsmithHub.API.Features.Authentication;
 
-[UsedImplicitly]
-public record RefreshAccessTokenRequest(string RefreshToken);
-
-public class RefreshAccessTokenRequestValidator : Validator<RefreshAccessTokenRequest>
-{
-    public RefreshAccessTokenRequestValidator()
-    {
-        RuleFor(x => x.RefreshToken)
-            .NotEmpty().WithMessage("Le jeton de renouvellement est requis.")
-            .MaximumLength(500).WithMessage("Le jeton de renouvellement est invalide.");
-    }
-}
-
 public class RefreshAccessTokenEndpoint(IConfiguration configuration)
-    : Endpoint<RefreshAccessTokenRequest, AccessTokenResponse>
+    : EndpointWithoutRequest
 {
     public override void Configure()
     {
         Post("/auth/refresh");
         Description(x => x.WithTags("authentication")
+            .ClearDefaultProduces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status401Unauthorized));
         AllowAnonymous();
     }
 
-    public override async Task HandleAsync(RefreshAccessTokenRequest request, CancellationToken cancellationToken)
+    public override async Task HandleAsync(CancellationToken cancellationToken)
     {
-        var result = await new RefreshAccessTokenCommand(request.RefreshToken).ExecuteAsync(cancellationToken);
+        var refreshToken = HttpContext.Request.Cookies["wshRefreshToken"];
+        if (string.IsNullOrWhiteSpace(refreshToken) || refreshToken.Length > 500)
+        {
+            await Send.UnauthorizedAsync(cancellationToken);
+            return;
+        }
+
+        var result = await new RefreshAccessTokenCommand(refreshToken).ExecuteAsync(cancellationToken);
         if (!result.Succeeded)
         {
             await Send.UnauthorizedAsync(cancellationToken);
             return;
         }
 
-        await Send.OkAsync(new AccessTokenResponse
+        var accessTokenSeconds = configuration.GetSection("Jwt").GetValue<int>("AccessTokenSeconds");
+        HttpContext.Response.Headers.CacheControl = "no-store";
+        HttpContext.Response.Cookies.Append("wshAccessToken", result.Token!, new CookieOptions
         {
-            AccessToken = result.Token!,
-            RefreshToken = request.RefreshToken,
-            ExpiresIn = configuration.GetSection("Jwt").GetValue<int>("AccessTokenSeconds")
-        }, cancellationToken);
+            HttpOnly = true,
+            Secure = HttpContext.Request.IsHttps,
+            SameSite = SameSiteMode.Strict,
+            Expires = DateTimeOffset.UtcNow.AddSeconds(accessTokenSeconds)
+        });
+
+        await Send.NoContentAsync(cancellationToken);
     }
 }

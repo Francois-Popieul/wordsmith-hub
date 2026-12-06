@@ -19,7 +19,7 @@ interface RateListContainerProps {
 }
 
 function RateListContainer({ directCustomerId, directCustomerCurrencySign }: RateListContainerProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const [rates, setRates] = useState<zod.infer<typeof schemas.RateDto>[]>([]);
     const [rateToDeleteId, setRateToDeleteId] = useState<string | null>(null);
@@ -33,7 +33,7 @@ function RateListContainer({ directCustomerId, directCustomerCurrencySign }: Rat
     const languages = useStaticTables().languages;
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchProfileData = async () => {
             try {
                 const response = await apiClient.GetFreelanceEndpoint();
@@ -50,12 +50,12 @@ function RateListContainer({ directCustomerId, directCustomerCurrencySign }: Rat
             }
         };
         fetchProfileData();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
 
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchRates = async () => {
             try {
                 const response = await apiClient.GetAllRatesByCustomerIdEndpoint({ pathParams: { directCustomerId } });
@@ -71,7 +71,7 @@ function RateListContainer({ directCustomerId, directCustomerCurrencySign }: Rat
             }
         };
         fetchRates();
-    }, [apiClient, addToast, token, directCustomerId, refreshKey]);
+    }, [apiClient, addToast, isAuthenticated, directCustomerId, refreshKey]);
 
 
     function handleAddRate() {

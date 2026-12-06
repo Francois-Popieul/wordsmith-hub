@@ -12,7 +12,7 @@ import { useAuth } from "../../hooks/useAuth/useAuth";
 
 
 function LoginView() {
-    const login = useAuth().login;
+    const { login, status } = useAuth();
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const apiClient = createApiClient(import.meta.env.VITE_API_BASE_URL);
     const navigate = useNavigate();
@@ -35,8 +35,8 @@ function LoginView() {
         setFieldErrors({});
 
         try {
-            const response = await apiClient.LoginUserEndpoint({ body: { ...userData } });
-            login(response.accessToken);
+            await apiClient.LoginUserEndpoint({ body: { ...userData } });
+            login();
             navigate("/dashboard");
         } catch (error) {
             if (axios.isAxiosError(error) && error.response?.status === 401) {
@@ -46,6 +46,8 @@ function LoginView() {
             }
         }
     }
+    if (status === "checking") return <p>Vérification de la session…</p>;
+
     return (
         <main className="authentication">
             <h1 className="visually-hidden">Page de connexion</h1>

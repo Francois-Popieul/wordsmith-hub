@@ -25,8 +25,15 @@ public class RefreshAccessTokenHandler(
         var hash = refreshTokenService.HashRefreshToken(command.RefreshToken);
         var refreshToken = await refreshTokenRepository.GetByHashedTokenAsync(hash, cancellationToken);
 
-        if (refreshToken == null || refreshToken.IsExpired || refreshToken.IsRevoked)
+        if (refreshToken == null || refreshToken.IsRevoked)
             return new RefreshAccessTokenResult(false, null);
+
+        if (refreshToken.IsExpired)
+        {
+            refreshToken.RevokedAt = DateTimeOffset.UtcNow;
+            await refreshTokenRepository.UpdateAsync(refreshToken, cancellationToken);
+            return new RefreshAccessTokenResult(false, null);
+        }
 
         var user = await userManager.FindByIdAsync(refreshToken.UserId.ToString());
         if (user == null)

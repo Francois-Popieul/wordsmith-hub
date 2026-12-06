@@ -20,7 +20,7 @@ import type { schemas } from "../../infrastructure/openApi/client";
 import { useStaticTables } from "../../hooks/useStaticTables/useStaticTables";
 
 function ProfileView() {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const [profileData, setProfileData] = useState<zod.infer<typeof schemas.ProfileDto> | void>();
     const [savedProfileData, setSavedProfileData] = useState<zod.infer<typeof schemas.ProfileDto> | void>();
@@ -29,7 +29,7 @@ function ProfileView() {
     const { addToast } = useToast();
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchProfileData = async () => {
             try {
                 const response = await apiClient.GetFreelanceEndpoint();
@@ -46,7 +46,7 @@ function ProfileView() {
             }
         };
         fetchProfileData();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
 
 

@@ -13,7 +13,7 @@ import ConfirmationModal from "../../components/ui/ConfirmationModal";
 import UpdateLegalStatusModal from "./UpdateLegalStatusModal";
 
 function LegalStatusListContainer() {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const [legalStatuses, setLegalStatuses] = useState<zod.infer<typeof schemas.LegalStatusDto>[]>([]);
     const { addToast } = useToast();
     const [isAddLegalStatusModalVisible, setIsAddLegalStatusModalVisible] = useState(false);
@@ -24,7 +24,7 @@ function LegalStatusListContainer() {
     const [legalStatusToDeleteId, setLegalStatusToDeleteId] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchLegalStatuses = async () => {
             try {
                 const response = await apiClient.GetAllLegalStatusesEndpoint();
@@ -40,7 +40,7 @@ function LegalStatusListContainer() {
             }
         };
         fetchLegalStatuses();
-    }, [apiClient, addToast, refreshKey, token]);
+    }, [apiClient, addToast, refreshKey, isAuthenticated]);
 
     async function handleAddLegalStatus() {
         setIsAddLegalStatusModalVisible(true);

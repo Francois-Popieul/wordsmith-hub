@@ -82,6 +82,15 @@ builder.Services
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                if (string.IsNullOrEmpty(context.Request.Headers.Authorization))
+                    context.Token = context.Request.Cookies["wshAccessToken"];
+                return Task.CompletedTask;
+            }
+        };
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = !string.IsNullOrEmpty(jwtSection["Issuer"]),
@@ -121,6 +130,7 @@ builder.Services.AddCors(options =>
 // API services
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+builder.Services.AddHostedService<ExpiredRefreshTokenCleanupService>();
 builder.Services.AddScoped<IResourceAuthorizationService, ResourceAuthorizationService>();
 
 // FastEndpoints

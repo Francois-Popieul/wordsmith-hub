@@ -17,7 +17,7 @@ interface AddProjectModalProps {
 }
 
 function AddProjectModal({ isVisible, onClose, onSuccess }: AddProjectModalProps) {
-    const { token, apiClient } = useApiClient();
+    const { isAuthenticated, apiClient } = useApiClient();
     const { addToast } = useToast();
     const domainTypes = useStaticTables().domainTypes;
     const [selectedDirectCustomerIds, setSelectedDirectCustomerIds] = useState<string[]>([]);
@@ -26,7 +26,7 @@ function AddProjectModal({ isVisible, onClose, onSuccess }: AddProjectModalProps
     const [selectedDomain, setSelectedDomain] = useState<string>("");
 
     useEffect(() => {
-        if (!token) return;
+        if (!isAuthenticated) return;
         const fetchDirectCustomers = async () => {
             try {
                 const response = await apiClient.GetAllDirectCustomersEndpoint();
@@ -42,7 +42,7 @@ function AddProjectModal({ isVisible, onClose, onSuccess }: AddProjectModalProps
             }
         };
         fetchDirectCustomers();
-    }, [apiClient, addToast, token]);
+    }, [apiClient, addToast, isAuthenticated]);
 
 
     function resetForm() {
@@ -57,7 +57,7 @@ function AddProjectModal({ isVisible, onClose, onSuccess }: AddProjectModalProps
     }
 
     async function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
-        if (!token) return;
+        if (!isAuthenticated) return;
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const projectData = {

@@ -4,17 +4,23 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import Button from "../../components/ui/Button";
 import { useAuth } from "../../hooks/useAuth/useAuth";
+import { useToast } from "../../hooks/useToast/useToast";
 
 function AppBurgerMenu() {
     const logout = useAuth().logout;
+    const { addToast } = useToast();
     const navigate = useNavigate();
     const handleNav = (route: string) => { navigate(route); };
 
     const [isOpen, setIsOpen] = useState(false);
 
-    function handleLogout() {
-        logout();
-        navigate("/");
+    async function handleLogout() {
+        try {
+            await logout();
+            navigate("/");
+        } catch {
+            addToast("error", "La déconnexion a échoué. Veuillez réessayer.", "top_right", 3000);
+        }
     }
 
     return (

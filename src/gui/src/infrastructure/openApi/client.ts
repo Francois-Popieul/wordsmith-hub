@@ -1,5 +1,6 @@
 import { z } from "zod";
 import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios";
+import { configureSession } from "./authSession";
 
 const AddressDto = z.object({
   streetInfo: z.string(),
@@ -277,15 +278,7 @@ const LoginUserRequest = z.object({
     .email(),
   password: z.string().min(0).max(255),
 });
-const AccessTokenResponse = z.object({
-  tokenType: z.string().optional(),
-  accessToken: z.string(),
-  expiresIn: z.number().int(),
-  refreshToken: z.string(),
-});
-const RefreshAccessTokenRequest = z.object({
-  refreshToken: z.string().min(0).max(500),
-});
+const NoContent = z.object({});
 const RegisterUserRequest = z.object({
   firstName: z.string().min(0).max(50).nullish(),
   lastName: z.string().min(0).max(100).nullish(),
@@ -336,8 +329,7 @@ export const schemas = {
   BankAccountDto,
   AddBankAccountRequest,
   LoginUserRequest,
-  AccessTokenResponse,
-  RefreshAccessTokenRequest,
+  NoContent,
   RegisterUserRequest,
 };
 
@@ -360,8 +352,11 @@ export type ApiClientOptions = {
 export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
   const instance: AxiosInstance = axios.create({
     baseURL: baseUrl,
+    withCredentials: true,
     ...options?.axiosConfig,
   });
+
+  configureSession(instance, baseUrl);
 
   async function request<T>(
     method: string,
@@ -403,7 +398,15 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
         query?: Record<string, unknown>;
       } = {},
       config?: AxiosRequestConfig
-    ) => request("post", "/auth/login", params, AccessTokenResponse, config),
+    ) => request("post", "/auth/login", params, z.void(), config),
+    LogoutUserEndpoint: (
+      params: {
+        body?: unknown;
+        pathParams?: Record<string, string | number>;
+        query?: Record<string, unknown>;
+      } = {},
+      config?: AxiosRequestConfig
+    ) => request("post", "/auth/logout", params, z.object({}), config),
     RefreshAccessTokenEndpoint: (
       params: {
         body?: unknown;
@@ -411,7 +414,7 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
         query?: Record<string, unknown>;
       } = {},
       config?: AxiosRequestConfig
-    ) => request("post", "/auth/refresh", params, AccessTokenResponse, config),
+    ) => request("post", "/auth/refresh", params, z.void(), config),
     RegisterUserEndpoint: (
       params: {
         body?: unknown;
@@ -921,6 +924,7 @@ export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
 export function getTagByAlias(alias: string): string | undefined {
   const endpointMap: Record<string, string | undefined> = {
     LoginUserEndpoint: "authentication",
+    LogoutUserEndpoint: "authentication",
     RefreshAccessTokenEndpoint: "authentication",
     RegisterUserEndpoint: "authentication",
     AddBankAccountEndpoint: "bankaccount",
