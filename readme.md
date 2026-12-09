@@ -144,6 +144,14 @@ dotnet ef database update --context MainDbContext
 dotnet run --project src/WordSmithHub.Api
 ```
 
+### Regenerating the GUI API client
+
+With the backend running, run `npm run generateAPI` in `src/gui`. This generates
+the Zod schemas and typed-openapi client in `src/gui/src/infrastructure/openApi`,
+with Axios handling requests. To use a local OpenAPI JSON file instead, run
+`npx tsx src/infrastructure/openApi/generate.ts path/to/swagger.json` from `src/gui`.
+Commit both generated `client.ts` and `generated.ts` after regeneration.
+
 ### Environment variables
 
 Create a .env.dev file with:

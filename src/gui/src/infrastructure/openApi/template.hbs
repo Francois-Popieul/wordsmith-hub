@@ -1,94 +1,96 @@
-import { z } from "zod";
-import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios";
+import axios, { AxiosHeaders, type AxiosRequestConfig } from "axios";
 import { configureSession } from "./authSession";
-
-{{#each schemas}}
-const {{@key}} = {{{this}}};
-{{/each}}
+import * as generated from "./generated";
+import { type FetcherResponse } from "./generated";
 
 export const schemas = {
 {{#each schemas}}
-  {{@key}},
+  {{name}}: generated.{{name}},
 {{/each}}
 };
-
-function buildUrl(path: string, pathParams?: Record<string, string | number>): string {
-  if (!pathParams) return path;
-  return Object.entries(pathParams).reduce(
-    (url, [key, value]) => url.replace(`:${key}`, encodeURIComponent(String(value))),
-    path
-  );
-}
 
 export type ApiClientOptions = {
   axiosConfig?: AxiosRequestConfig;
 };
 
+type AliasParams = {
+  body?: unknown;
+  pathParams?: Record<string, string | number>;
+  query?: Record<string, unknown>;
+};
+
+type AxiosOverrides = RequestInit & { axiosConfig?: AxiosRequestConfig };
+
 export function createApiClient(baseUrl: string, options?: ApiClientOptions) {
-  const instance: AxiosInstance = axios.create({
+  const instance = axios.create({
     baseURL: baseUrl,
     withCredentials: true,
     ...options?.axiosConfig,
   });
-
   configureSession(instance, baseUrl);
 
-  async function request<T>(
-    method: string,
-    path: string,
-    params: {
-      body?: unknown;
-      pathParams?: Record<string, string | number>;
-      query?: Record<string, unknown>;
+  // typed-openapi requires an absolute URL; Axios resolves the path against its own baseURL.
+  const apiBaseUrl = "http://localhost";
+  const api = generated.createApiClient({
+    fetch: async input => {
+      const config = (input.overrides as AxiosOverrides | undefined)?.axiosConfig;
+      const response = await instance.request({
+        method: input.method,
+        url: input.url.pathname,
+        data: input.parameters?.body,
+        params: input.parameters?.query,
+        ...config,
+      });
+      const data = response.status === 204 ? undefined : response.data;
+      const result: FetcherResponse = {
+        ok: response.status >= 200 && response.status < 300,
+        status: response.status,
+        statusText: response.statusText,
+        headers: {
+          get: name => {
+            const value = response.headers instanceof AxiosHeaders
+              ? response.headers.get(name)
+              : response.headers[name.toLowerCase()];
+            return value?.toString() ?? null;
+          },
+        },
+        json: async () => data,
+        text: async () => typeof data === "string" ? data : JSON.stringify(data),
+        arrayBuffer: async () => {
+          if (data instanceof ArrayBuffer) return data;
+          throw new Error("Response is not an ArrayBuffer");
+        },
+        clone: () => result,
+      };
+      return result;
     },
-    responseSchema: z.ZodType<T>,
-    config?: AxiosRequestConfig
-  ): Promise<T> {
-    const url = buildUrl(path, params.pathParams);
-    const response = await instance.request({
-      method,
-      url,
-      data: params.body,
-      params: params.query,
-      ...config,
-    });
-
-    // Axios can return an empty string for 204 responses in some environments.
-    // Normalize no-content payloads so z.void() schemas parse reliably.
-    const canBeVoid = responseSchema.safeParse(undefined).success;
-    const responseData =
-      response.status === 204 || (canBeVoid && response.data === "")
-        ? undefined
-        : response.data;
-
-    return responseSchema.parse(responseData);
-  }
+    parseResponseData: response => response.json(),
+  }, apiBaseUrl);
 
   return {
     instance,
 {{#each endpoints}}
-{{#if alias}}
-    {{alias}}: (
-      params: {
-        body?: unknown;
-        pathParams?: Record<string, string | number>;
-        query?: Record<string, unknown>;
-      } = {},
-      config?: AxiosRequestConfig
-    ) => request("{{method}}", "{{path}}", params, {{{response}}}, config),
-{{/if}}
+    {{{alias}}}: (params: AliasParams = {}, config?: AxiosRequestConfig){{#if hasNoContent}}: Promise<generated.InferSuccessData<typeof generated.EndpointByMethod[{{{method}}}][{{{path}}}]> | void>{{/if}} => {
+      const overrides: AxiosOverrides = { axiosConfig: config };
+      // Preserve the existing permissive alias parameters while typed-openapi validates outputs.
+      const requestParams = {
+        body: params.body as never,
+        path: params.pathParams as never,
+        query: params.query as never,
+        overrides,
+        withResponse: false as const,
+      };
+      return api.request({{{method}}}, {{{path}}}, requestParams);
+    },
 {{/each}}
   };
 }
 
-// Helper function to get the first tag from an endpoint by alias
 export function getTagByAlias(alias: string): string | undefined {
-  const endpointMap: Record<string, string | undefined> = {
+  const endpointMap: Record<string, string> = {
 {{#each endpoints}}
-{{#if alias}}
-{{#if tags.length}}
-    "{{alias}}": "{{tags.[0]}}",
-{{/if}}
+{{#if tag}}
+    {{{alias}}}: {{{tag}}},
 {{/if}}
 {{/each}}
   };
