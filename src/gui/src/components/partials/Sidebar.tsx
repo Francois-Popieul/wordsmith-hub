@@ -22,6 +22,7 @@ function Sidebar() {
         try {
             await logout();
             navigate("/");
+            addToast("success", "Déconnexion effectuée.", "top_right", 3000);
         } catch {
             addToast("error", "La déconnexion a échoué. Veuillez réessayer.", "top_right", 3000);
         }
